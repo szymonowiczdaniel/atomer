@@ -71,9 +71,16 @@
   // w trakcie gry (na telefonie) cała zawartość zajmuje górną połowę ekranu – dolną zakrywa klawiatura
   function setInGame(on) {
     document.documentElement.classList.toggle('in-game', on);
-    if (on) window.scrollTo(0, 0);
   }
-  input.addEventListener('focus', () => setTimeout(() => window.scrollTo(0, 0), 100));
+
+  // wysokość widocznej części ekranu (nad klawiaturą) – gra w trakcie rozgrywki dopasowuje się do niej
+  const vv = window.visualViewport;
+  function updateAppHeight() {
+    const h = vv ? vv.height : window.innerHeight;
+    document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+  }
+  updateAppHeight();
+  (vv || window).addEventListener('resize', updateAppHeight);
 
   function showMessage(html, isError) {
     setInGame(false);

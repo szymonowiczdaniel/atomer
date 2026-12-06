@@ -380,8 +380,7 @@ body {
 }
 
 /* --- w trakcie gry (klasa in-game z game.js) – Figma „atomer#2”:
-       logo znika, ekran podjeżdża do góry, karta 400/640 szerokości, stałe odstępy.
-       Wszystko mieści się w górnej części ekranu, dolną może zakryć klawiatura. --- */
+       logo znika, ekran podjeżdża do góry, gra wypełnia widoczną część ekranu nad klawiaturą. --- */
 .atomer { --gap: clamp(24px, 5dvh, 80px); gap: var(--gap); }
 .logo, .install-bar {
   max-height: 200px;
@@ -399,20 +398,25 @@ body {
   pointer-events: none;
 }
 .atomer { transition: padding-top .5s ease; }
-.atomer { --pad-top: max(24px, env(safe-area-inset-top)); --pad-bottom: max(16px, env(safe-area-inset-bottom)); --game-gap: clamp(20px, 7vw, 98px); }
-.in-game .atomer { padding-top: var(--pad-top); }
+.atomer { --pad-top: max(clamp(16px, 5.5vw, 80px), env(safe-area-inset-top)); --pad-bottom: clamp(16px, 5.5vw, 80px); --game-gap: clamp(16px, 4vw, 40px); }
+/* Figma „atomer#2”: gra wypełnia widoczną część ekranu (nad klawiaturą):
+   licznik u góry, pole odpowiedzi na dole, karta pośrodku; odstęp u góry = odstęp na dole */
+.in-game, .in-game body { overflow: hidden; }
+.in-game .atomer {
+  height: var(--app-h, 100dvh);
+  min-height: 0;
+  padding-top: var(--pad-top);
+  padding-bottom: var(--pad-bottom);
+}
 .in-game .gra {
-  flex: 0 0 auto;
-  justify-content: flex-start;
+  flex: 1 1 0;
+  min-height: 0;
+  justify-content: space-between;
   gap: var(--game-gap);
 }
-.in-game .stage { flex: none; }
+.in-game .stage { flex: 1 1 0; min-height: 0; }
 /* karta 400 z 640 px; zmniejsza się tylko wtedy, gdy nad klawiaturą brakuje miejsca */
 .in-game .quest-wrap {
-  width: max(140px, min(62.5%,
-    calc(100dvh - var(--pad-top) - var(--pad-bottom) - 2 * var(--ctl) - 2 * var(--game-gap))));
+  width: max(120px, min(62.5%,
+    calc(var(--app-h, 100dvh) - var(--pad-top) - var(--pad-bottom) - 2 * var(--ctl) - 2 * var(--game-gap))));
 }
-/* w trakcie gry strona kończy się pod polem odpowiedzi i nie przewija się;
-   klawiatura zmniejsza widoczny obszar (interactive-widget=resizes-content) */
-.in-game, .in-game body { overflow: hidden; }
-.in-game .atomer { min-height: 0; padding-bottom: var(--pad-bottom); }
