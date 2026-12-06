@@ -35,6 +35,7 @@ body {
 .atomer {
   width: 100%;
   max-width: 720px;
+  --ctl: 100px;   /* wysokość licznika i pola odpowiedzi */
   min-height: 100dvh;
   margin: 0 auto;
   padding: max(clamp(24px, 5dvh, 80px), env(safe-area-inset-top)) max(40px, env(safe-area-inset-right)) max(clamp(24px, 5dvh, 80px), env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
@@ -367,6 +368,7 @@ body {
 
 /* --- małe ekrany --- */
 @media (max-width: 560px) {
+  .atomer { --ctl: 72px; }
   .atomer { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
   .upper { height: 72px; }
   .numer-pytania { width: 72px; height: 72px; font-size: 28px; border-width: 7px; }
@@ -397,11 +399,20 @@ body {
   pointer-events: none;
 }
 .atomer { transition: padding-top .5s ease; }
-.in-game .atomer { padding-top: max(24px, env(safe-area-inset-top)); }
+.atomer { --pad-top: max(24px, env(safe-area-inset-top)); --pad-bottom: max(16px, env(safe-area-inset-bottom)); --game-gap: clamp(20px, 7vw, 98px); }
+.in-game .atomer { padding-top: var(--pad-top); }
 .in-game .gra {
   flex: 0 0 auto;
   justify-content: flex-start;
-  gap: clamp(20px, 7vw, 98px);
+  gap: var(--game-gap);
 }
 .in-game .stage { flex: none; }
-.in-game .quest-wrap { width: 62.5%; }   /* 400 z 640 px */
+/* karta 400 z 640 px; zmniejsza się tylko wtedy, gdy nad klawiaturą brakuje miejsca */
+.in-game .quest-wrap {
+  width: max(140px, min(62.5%,
+    calc(100dvh - var(--pad-top) - var(--pad-bottom) - 2 * var(--ctl) - 2 * var(--game-gap))));
+}
+/* w trakcie gry strona kończy się pod polem odpowiedzi i nie przewija się;
+   klawiatura zmniejsza widoczny obszar (interactive-widget=resizes-content) */
+.in-game, .in-game body { overflow: hidden; }
+.in-game .atomer { min-height: 0; padding-bottom: var(--pad-bottom); }
