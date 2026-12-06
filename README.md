@@ -3,7 +3,7 @@
 Gra edukacyjna: odgadnij polską nazwę pierwiastka chemicznego po jego symbolu,
 liczbie atomowej i masie. Działa w przeglądarce i jako aplikacja na telefon (PWA, offline).
 
-**Zagraj:** https://&lt;login&gt;.github.io/atomer/
+**Zagraj:** https://szymonowiczdaniel.github.io/atomer/
 
 ## GitHub Pages
 
