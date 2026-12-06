@@ -55,9 +55,19 @@
 
   // --- przebieg gry ---
   function setInputEnabled(on) {
+    if (!on) input.blur();
     input.disabled = !on;
+    input.readOnly = false;
     sendBtn.disabled = !on;
     if (on) input.focus();
+    input.dispatchEvent(new Event('kbcheck'));   // odśwież tryb klawiatury (wyłączone pole nie zgłasza blur)
+  }
+
+  // blokada na czas animacji: pole tylko do odczytu zamiast wyłączonego –
+  // zostaje fokus, więc klawiatura na telefonie się nie chowa
+  function lockInput() {
+    input.readOnly = true;
+    sendBtn.disabled = true;
   }
 
   function showMessage(html, isError) {
@@ -134,7 +144,7 @@
     if (!given) { input.focus(); return; }
 
     busy = true;
-    setInputEnabled(false);
+    lockInput();
     const el = current;
     const isCorrect = given === normalize(el.name);
     current = null;
@@ -148,6 +158,7 @@
       showMessage(`Tym razem popełniłeś błąd.<br>
         Prawidłowa odpowiedź to: <span class="highlight">${el.name}</span> (${el.symbol}).<br>
         Odpowiedziałeś prawidłowo na <span class="highlight">${correct}</span>.`, true);
+      setInputEnabled(false);
     }
     busy = false;
   }
@@ -268,6 +279,7 @@
   update();
   input.addEventListener('focus', () => { update(); setTimeout(update, 350); });
   input.addEventListener('blur', () => setTimeout(update, 50));
+  input.addEventListener('kbcheck', () => setTimeout(update, 50));
   if (vv) vv.addEventListener('resize', update);
   else addEventListener('resize', update);
 })();
