@@ -55,32 +55,45 @@
 
   // --- przebieg gry ---
   function setInputEnabled(on) {
+    locked = false;
     input.disabled = !on;
-    input.readOnly = false;
     sendBtn.disabled = !on;
     if (on) input.focus();
   }
 
-  // blokada na czas animacji: pole tylko do odczytu zamiast wyłączonego –
-  // zostaje fokus, więc klawiatura na telefonie się nie chowa
+  // blokada na czas animacji: pole zostaje aktywne (inaczej Android chowa klawiaturę),
+  // tylko wpisywanie jest ignorowane, a przycisk wysyłania wyłączony
+  let locked = false;
   function lockInput() {
-    input.readOnly = true;
+    locked = true;
     sendBtn.disabled = true;
   }
+  input.addEventListener('beforeinput', (e) => { if (locked) e.preventDefault(); });
 
-  // w trakcie gry (na telefonie) cała zawartość zajmuje górną połowę ekranu – dolną zakrywa klawiatura
-  function setInGame(on) {
-    document.documentElement.classList.toggle('in-game', on);
-  }
-
-  // wysokość widocznej części ekranu (nad klawiaturą) – gra w trakcie rozgrywki dopasowuje się do niej
+  // w trakcie gry zawartość ma stałą wysokość: najmniejszą widoczną wysokość ekranu
+  // od początku gry (czyli nad klawiaturą) – nie rozciąga się, gdy klawiatura się schowa
   const vv = window.visualViewport;
+  const root = document.documentElement;
+  let gameH = 0, gameW = 0;
+  function visibleHeight() { return Math.round(vv ? vv.height : window.innerHeight); }
   function updateAppHeight() {
-    const h = vv ? vv.height : window.innerHeight;
-    document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+    const h = visibleHeight();
+    if (root.classList.contains('in-game')) {
+      if (window.innerWidth !== gameW) { gameW = window.innerWidth; gameH = h; }   // obrót ekranu
+      gameH = Math.min(gameH, h);
+      root.style.setProperty('--app-h', gameH + 'px');
+    } else {
+      root.style.setProperty('--app-h', h + 'px');
+    }
+  }
+  (vv || window).addEventListener('resize', updateAppHeight);
+
+  function setInGame(on) {
+    if (on && !root.classList.contains('in-game')) { gameH = visibleHeight(); gameW = window.innerWidth; }
+    root.classList.toggle('in-game', on);
+    updateAppHeight();
   }
   updateAppHeight();
-  (vv || window).addEventListener('resize', updateAppHeight);
 
   function showMessage(html, isError) {
     setInGame(false);
