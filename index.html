@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atomer – zgadnij pierwiastek</title>
+  <meta name="description" content="Odgadnij polską nazwę pierwiastka chemicznego po jego symbolu.">
+  <meta name="theme-color" content="#0a1850">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="atomer">
+    <div class="install-bar" id="installBar" hidden>
+      <img src="assets/icon-192.png" alt="" width="40" height="40">
+      <span class="install-text" id="installText">Zainstaluj Atomer na telefonie – zagrasz też offline.</span>
+      <button class="install-btn" id="installBtn" type="button">ZAINSTALUJ</button>
+      <button class="install-close" id="installClose" type="button" aria-label="Zamknij">×</button>
+    </div>
+
+    <h1 class="logo"><img src="assets/logo.svg" alt="ATOMER"></h1>
+
+    <section class="gra">
+      <div class="upper">
+        <div class="numer-pytania" id="counter" title="Numer pytania" aria-label="Numer pytania">0</div>
+        <button class="btn-nowa-gra" id="newGame" type="button">NOWA GRA</button>
+      </div>
+
+      <div class="stage">
+        <div class="quest-wrap" id="questWrap" hidden>
+          <div class="quest" id="quest">
+            <div class="bar">
+              <div class="liczba-atomowa" id="atomicNumber" title="Liczba atomowa">0</div>
+              <div class="masa-atomowa" id="atomicMass" title="Masa atomowa">0</div>
+            </div>
+            <div class="symbol" id="symbol">Aa</div>
+          </div>
+        </div>
+
+        <div class="message" id="message">
+          Kliknij <strong>NOWA GRA</strong>, aby zacząć.<br>
+          Wpisz polską nazwę pierwiastka o podanym symbolu.
+        </div>
+      </div>
+
+      <form class="bottom" id="answerForm" autocomplete="off">
+        <input class="odpowiedz" id="answer" type="text" placeholder="wpisz odpowiedź"
+               aria-label="Odpowiedź" spellcheck="false" disabled>
+        <button class="btn-send" id="send" type="submit" aria-label="Wyślij odpowiedź" disabled>
+          <img src="assets/send.svg" alt="">
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="elements.js"></script>
+  <script src="game.js"></script>
+  <script src="install.js"></script>
+</body>
+</html>
