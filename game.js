@@ -55,12 +55,10 @@
 
   // --- przebieg gry ---
   function setInputEnabled(on) {
-    if (!on) input.blur();
     input.disabled = !on;
     input.readOnly = false;
     sendBtn.disabled = !on;
     if (on) input.focus();
-    input.dispatchEvent(new Event('kbcheck'));   // odśwież tryb klawiatury (wyłączone pole nie zgłasza blur)
   }
 
   // blokada na czas animacji: pole tylko do odczytu zamiast wyłączonego –
@@ -70,7 +68,15 @@
     sendBtn.disabled = true;
   }
 
+  // w trakcie gry (na telefonie) cała zawartość zajmuje górną połowę ekranu – dolną zakrywa klawiatura
+  function setInGame(on) {
+    document.documentElement.classList.toggle('in-game', on);
+    if (on) window.scrollTo(0, 0);
+  }
+  input.addEventListener('focus', () => setTimeout(() => window.scrollTo(0, 0), 100));
+
   function showMessage(html, isError) {
+    setInGame(false);
     messageEl.innerHTML = html;
     messageEl.classList.toggle('error', !!isError);
     messageEl.hidden = false;
@@ -120,6 +126,7 @@
 
     messageEl.hidden = true;
     questWrap.hidden = false;
+    setInGame(true);
     playAnimation('slide-in'); // wjazd z prawej z odbiciem
 
     input.value = '';
@@ -249,37 +256,4 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-})();
-
-// --- klawiatura ekranowa (telefon): gdy jest otwarta, cała gra mieści się w widocznej części ekranu ---
-(() => {
-  const input = document.getElementById('answer');
-  const root = document.documentElement;
-  const vv = window.visualViewport;
-  const touch = matchMedia('(pointer: coarse)').matches;
-  if (!touch) return;
-  // wysokość ekranu bez klawiatury, osobno dla każdej szerokości (pion / poziom)
-  const full = {};
-  function fullHeight() {
-    if (full[innerWidth]) return full[innerWidth];
-    const lo = Math.min(screen.width, screen.height), hi = Math.max(screen.width, screen.height);
-    return innerWidth > lo ? lo : hi;   // jeszcze nie zmierzono – przyjmij wysokość ekranu
-  }
-
-  function update() {
-    const h = vv ? vv.height : innerHeight;
-    const focused = document.activeElement === input;
-    if (!focused) full[innerWidth] = Math.max(full[innerWidth] || 0, h);
-    // klawiatura otwarta: pole ma fokus, a widoczna część ekranu wyraźnie się zmniejszyła
-    const open = focused && (!vv || h < fullHeight() * 0.8);
-    root.classList.toggle('kb-open', open);
-    root.style.setProperty('--vvh', h + 'px');
-    if (open) window.scrollTo(0, 0);
-  }
-  update();
-  input.addEventListener('focus', () => { update(); setTimeout(update, 350); });
-  input.addEventListener('blur', () => setTimeout(update, 50));
-  input.addEventListener('kbcheck', () => setTimeout(update, 50));
-  if (vv) vv.addEventListener('resize', update);
-  else addEventListener('resize', update);
 })();
