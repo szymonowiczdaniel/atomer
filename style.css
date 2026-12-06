@@ -372,7 +372,26 @@ body {
   .numer-pytania { width: 72px; height: 72px; font-size: 28px; border-width: 7px; }
   .btn-nowa-gra { height: 72px; font-size: 22px; border-width: 7px; padding: 0 20px; }
   .bottom { gap: 16px; }
-  .odpowiedz { height: 72px; font-size: 24px; padding: 0 16px; }
+  .odpowiedz { height: 72px; font-size: 22px; padding: 0 14px; }
   .btn-send, .btn-send img { width: 72px; height: 72px; }
   .message { font-size: 20px; }
 }
+
+/* --- otwarta klawiatura ekranowa (klasa kb-open z game.js): wszystko w widocznej połowie ekranu --- */
+.kb-open, .kb-open body { height: var(--vvh, 100dvh); overflow: hidden; }
+.kb-open .atomer {
+  height: var(--vvh, 100dvh);
+  min-height: 0;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: 12px;
+  gap: 12px;
+}
+.kb-open .logo,
+.kb-open .install-bar { display: none; }
+.kb-open .gra { flex: 1 1 0; min-height: 0; gap: 12px; }
+/* karta o ~40% mniejsza; przy bardzo niskim ekranie dopasowuje się do wolnej wysokości */
+.kb-open .stage { min-height: 0; container-type: size; }
+.kb-open .quest-wrap { width: min(60%, 100cqh); }
+.kb-open .quest { border-width: 6px; border-radius: 24px; }
+.kb-open .quest::before, .kb-open .quest::after { border-radius: 18px; }
+.kb-open .liczba-atomowa { border-radius: 12px; }
