@@ -377,25 +377,31 @@ body {
   .message { font-size: 20px; }
 }
 
-/* --- telefon w trakcie gry (klasa in-game z game.js): wszystko w górnej połowie ekranu,
-       dolną połowę może zakryć klawiatura --- */
-@media (pointer: coarse) {
-  .in-game, .in-game body { height: 100%; overflow: hidden; }
-  .in-game .atomer {
-    height: 50vh;
-    height: 50svh;
-    min-height: 0;
-    padding-top: max(12px, env(safe-area-inset-top));
-    padding-bottom: 12px;
-    gap: 12px;
-  }
-  .in-game .logo,
-  .in-game .install-bar { display: none; }
-  .in-game .gra { flex: 1 1 0; min-height: 0; gap: 12px; }
-  /* karta ~40% mniejsza, a przy niskim ekranie dopasowana do wolnej wysokości */
-  .in-game .stage { min-height: 0; container-type: size; }
-  .in-game .quest-wrap { width: min(60%, 100cqh); }
-  .in-game .quest { border-width: 6px; border-radius: 24px; }
-  .in-game .quest::before, .in-game .quest::after { border-radius: 18px; }
-  .in-game .liczba-atomowa { border-radius: 12px; }
+/* --- w trakcie gry (klasa in-game z game.js) – Figma „atomer#2”:
+       logo znika, ekran podjeżdża do góry, karta 400/640 szerokości, stałe odstępy.
+       Wszystko mieści się w górnej części ekranu, dolną może zakryć klawiatura. --- */
+.atomer { --gap: clamp(24px, 5dvh, 80px); gap: var(--gap); }
+.logo, .install-bar {
+  max-height: 200px;
+  transition: max-height .5s ease, opacity .3s ease, margin-bottom .5s ease, padding .5s ease, border-width .5s ease;
+  overflow: hidden;
 }
+.in-game .logo,
+.in-game .install-bar {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: calc(-1 * var(--gap));   /* znika też odstęp pod logo */
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  pointer-events: none;
+}
+.atomer { transition: padding-top .5s ease; }
+.in-game .atomer { padding-top: max(24px, env(safe-area-inset-top)); }
+.in-game .gra {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: clamp(20px, 7vw, 98px);
+}
+.in-game .stage { flex: none; }
+.in-game .quest-wrap { width: 62.5%; }   /* 400 z 640 px */
