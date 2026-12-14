@@ -241,7 +241,7 @@
   sendBtn.addEventListener('mousedown', (e) => e.preventDefault());
 
   // --- efekt 3D: przechylanie za kursorem + delikatne unoszenie ---
-  const MAX_TILT = 9;        // maks. kąt przechylenia [deg]
+  const MAX_TILT = 15;       // maks. kąt przechylenia [deg]
   const FLOAT_AMP = 6;       // amplituda unoszenia [px]
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
