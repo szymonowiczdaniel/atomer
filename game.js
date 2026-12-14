@@ -14,11 +14,17 @@
   const input = $('answer');
   const sendBtn = $('send');
   const newGameBtn = $('newGame');
+  const lifebuoyEl = $('lifebuoy');
+  const lifebuoyCountEl = $('lifebuoyCount');
+
+  const LIFEBUOY_EVERY = 10;       // co ile poprawnych odpowiedzi gracz dostaje koło ratunkowe
+  const LIFEBUOY_MESSAGE_MS = 3000; // jak długo widać komunikat po użyciu koła
 
   let pool = [];        // pierwiastki jeszcze niewylosowane w tej grze
   let current = null;   // bieżący pierwiastek
   let correct = 0;      // liczba poprawnych odpowiedzi
   let questionNo = 0;   // numer pytania
+  let lifebuoys = 0;    // posiadane koła ratunkowe
 
   // --- kolory ---
   const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -95,16 +101,37 @@
   }
   updateAppHeight();
 
-  function showMessage(html, isError) {
-    setInGame(false);
+  // ikona jest widoczna tylko wtedy, gdy gracz ma co najmniej jedno koło
+  function setLifebuoys(n) {
+    lifebuoys = n;
+    lifebuoyEl.hidden = n === 0;
+    lifebuoyCountEl.textContent = n;
+    lifebuoyEl.setAttribute('aria-label', `Koła ratunkowe: ${n}`);
+    lifebuoyEl.title = `Koła ratunkowe: ${n}`;
+  }
+
+  // type: 'error' (koniec gry), 'warning' (użyte koło ratunkowe – gra trwa dalej) lub brak
+  function showMessage(html, type) {
+    if (type !== 'warning') setInGame(false);
     messageEl.innerHTML = html;
-    messageEl.classList.toggle('error', !!isError);
+    messageEl.classList.toggle('error', type === 'error');
+    messageEl.classList.toggle('warning', type === 'warning');
     messageEl.hidden = false;
     questWrap.hidden = true;
   }
 
   // --- animacje karty ---
   let busy = false; // trwa animacja – blokada wysyłania i NOWA GRA
+  let endPause = null;         // kończy wcześniej pauzę z komunikatem
+  let restartRequested = false; // NOWA GRA naciśnięta podczas komunikatu
+
+  function messagePause(ms) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(finish, ms);
+      function finish() { clearTimeout(timer); endPause = null; resolve(); }
+      endPause = finish;
+    });
+  }
 
   function playAnimation(cls) {
     return new Promise((resolve) => {
@@ -129,7 +156,8 @@
 
   function nextQuestion() {
     if (pool.length === 0) {
-      showMessage(`Brawo! Znasz wszystkie pierwiastki.<br>Odpowiedziałeś prawidłowo na
+      const title = correct === ELEMENTS.length ? 'Brawo! Znasz wszystkie pierwiastki.' : 'Brawo! To już wszystkie pierwiastki.';
+      showMessage(`${title}<br>Odpowiedziałeś prawidłowo na
         <span class="highlight">${correct}</span> pytań.`);
       setInputEnabled(false);
       current = null;
@@ -154,6 +182,7 @@
   }
 
   async function newGame() {
+    if (endPause) { restartRequested = true; endPause(); return; }
     if (busy) return;
     busy = true;
     setInputEnabled(false);
@@ -161,6 +190,7 @@
     pool = ELEMENTS.slice();
     correct = 0;
     questionNo = 0;
+    setLifebuoys(0);
     nextQuestion();
     busy = false;
   }
@@ -178,13 +208,28 @@
 
     await slideOut();
 
+    const mistake = `Tym razem popełniłeś błąd.<br>
+        Prawidłowa odpowiedź to: <span class="highlight">${el.name}</span> (${el.symbol}).`;
+
     if (isCorrect) {
       correct += 1;
+      if (correct % LIFEBUOY_EVERY === 0) setLifebuoys(lifebuoys + 1);
+      nextQuestion();
+    } else if (lifebuoys > 0) {
+      setLifebuoys(lifebuoys - 1);
+      showMessage(`<img class="message-icon" src="assets/lifebuoy.svg" alt="">${mistake}`, 'warning');
+      await messagePause(LIFEBUOY_MESSAGE_MS);
+      if (restartRequested) {
+        restartRequested = false;
+        busy = false;
+        messageEl.hidden = true;
+        newGame();
+        return;
+      }
       nextQuestion();
     } else {
-      showMessage(`Tym razem popełniłeś błąd.<br>
-        Prawidłowa odpowiedź to: <span class="highlight">${el.name}</span> (${el.symbol}).<br>
-        Odpowiedziałeś prawidłowo na <span class="highlight">${correct}</span>.`, true);
+      showMessage(`${mistake}<br>
+        Odpowiedziałeś prawidłowo na <span class="highlight">${correct}</span>.`, 'error');
       setInputEnabled(false);
     }
     busy = false;
@@ -192,6 +237,8 @@
 
   form.addEventListener('submit', (e) => { e.preventDefault(); submitAnswer(); });
   newGameBtn.addEventListener('click', newGame);
+  // dotknięcie przycisku wysyłania nie zabiera fokusu z pola – klawiatura zostaje otwarta
+  sendBtn.addEventListener('mousedown', (e) => e.preventDefault());
 
   // --- efekt 3D: przechylanie za kursorem + delikatne unoszenie ---
   const MAX_TILT = 9;        // maks. kąt przechylenia [deg]

@@ -1,6 +1,6 @@
 // Service worker gry Atomer – zapisuje wszystkie pliki w pamięci telefonu, gra działa offline.
 // Po każdej zmianie plików gry podbij numer wersji, żeby telefony pobrały nową wersję.
-const CACHE = 'atomer-v9';
+const CACHE = 'atomer-v10';
 
 const FILES = [
   './',
@@ -12,6 +12,7 @@ const FILES = [
   './manifest.webmanifest',
   './assets/logo.svg',
   './assets/send.svg',
+  './assets/lifebuoy.svg',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',

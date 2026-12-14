@@ -123,6 +123,20 @@ body {
   font-size: 40px;
 }
 
+/* koło ratunkowe: liczba w środku ikony */
+.kolo-ratunkowe {
+  flex: none;
+  width: 100px;
+  height: 100px;
+  background: url(assets/lifebuoy.svg) center / contain no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  line-height: 1;
+}
+.kolo-ratunkowe[hidden] { display: none; }
+
 .btn-nowa-gra {
   height: 100px;
   padding: 0 30px;
@@ -325,6 +339,15 @@ body {
   border: 2px solid rgba(255, 90, 90, 0.5);
   color: #fff;
 }
+/* użyte koło ratunkowe: jak .error, ale żółte; gra trwa, więc mieści się nad klawiaturą */
+.message.warning {
+  padding: 16px 24px;
+  border-radius: 40px;
+  background: rgba(255, 234, 0, 0.18);
+  border: 2px solid rgba(255, 234, 0, 0.5);
+  color: #fff;
+}
+.message-icon { display: block; width: 64px; height: 64px; margin: 0 auto 8px; }
 .message .highlight { color: #ffea00; }
 
 /* --- bottom --- */
@@ -377,6 +400,9 @@ body {
   .odpowiedz { height: 72px; font-size: 22px; padding: 0 14px; }
   .btn-send, .btn-send img { width: 72px; height: 72px; }
   .message { font-size: 20px; }
+  .message.warning { font-size: 18px; line-height: 1.35; border-radius: 28px; }
+  .message-icon { width: 48px; height: 48px; }
+  .kolo-ratunkowe { width: 60px; height: 60px; font-size: 20px; }
 }
 
 /* --- w trakcie gry (klasa in-game z game.js) – Figma „atomer#2”:
@@ -419,4 +445,9 @@ body {
 .in-game .quest-wrap {
   width: max(120px, min(62.5%,
     calc(var(--app-h, 100dvh) - var(--pad-top) - var(--pad-bottom) - 2 * var(--ctl) - 2 * var(--game-gap))));
+}
+
+/* wąskie telefony: miejsce na koło ratunkowe między licznikiem a NOWA GRA */
+@media (max-width: 400px) {
+  .btn-nowa-gra { font-size: 19px; padding: 0 14px; }
 }
