@@ -260,7 +260,7 @@
   }
 
   // --- żyroskop (telefon): przechylenie telefonu przechyla kartę ---
-  const GYRO_RANGE = 20;     // ile stopni przechylenia telefonu daje pełne przechylenie karty
+  const GYRO_RANGE = 16;     // ile stopni przechylenia telefonu daje pełne przechylenie karty
   let gyroActive = false;
   let baseBeta = null;       // „neutralna” pozycja – tak, jak gracz zwykle trzyma telefon
 
